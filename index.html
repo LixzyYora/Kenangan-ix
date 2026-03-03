@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenangan Abadi - Pristi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:italic,wght@0,400;0,700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark: #0f0b08;
+            --gold: #c9a063;
+            --gold-bright: #f5e0b8;
+            --text-muted: rgba(245, 224, 184, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%;
+            background-color: var(--dark);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: var(--gold-bright);
+        }
+
+        /* Canvas Latar Belakang */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1e1610 0%, #0f0b08 100%);
+        }
+
+        .wrapper {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        /* --- MENU AWAL --- */
+        #welcome-screen {
+            text-align: center;
+            z-index: 10;
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(201, 160, 99, 0.2);
+            padding: 60px 40px;
+            background: rgba(15, 11, 8, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 4px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        #welcome-screen h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+            font-weight: 400;
+            color: var(--gold-bright);
+            text-shadow: 0 0 20px rgba(201, 160, 99, 0.3);
+        }
+
+        .divider {
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 25px auto;
+        }
+
+        .welcome-msg {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        /* --- TOMBOL --- */
+        .btn-custom {
+            background: transparent;
+            color: var(--gold-bright);
+            border: 1px solid var(--gold);
+            padding: 18px 45px;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.5s;
+            position: relative;
+        }
+
+        .btn-custom:hover {
+            background: var(--gold);
+            color: var(--dark);
+            box-shadow: 0 0 40px rgba(201, 160, 99, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* --- KONTEN QUOTE (SCROLLABLE) --- */
+        #quote-screen {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh; /* Membatasi tinggi agar bisa scroll */
+            padding: 20px;
+            transition: all 2s ease;
+            transform: scale(0.9);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #quote-screen.visible {
+            opacity: 1 !important;
+            pointer-events: all !important;
+            transform: scale(1);
+        }
+
+        /* Area Teks yang Bisa Di-scroll */
+        .scroll-container {
+            overflow-y: auto;
+            padding-right: 15px;
+            margin-bottom: 20px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Custom Scrollbar */
+        .scroll-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1.1rem, 4vw, 1.8rem); /* Ukuran sedikit dikecilkan agar enak dibaca panjang */
+            line-height: 1.8;
+            color: var(--gold-bright);
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            padding: 40px 0; /* Memberi ruang untuk efek fade mask */
+        }
+
+        .author-box {
+            opacity: 0;
+            transition: opacity 2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-link {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: 0.3s;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            color: var(--gold);
+            border-bottom: 1px solid var(--gold);
+        }
+
+        #audio-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .hidden { opacity: 0; transform: translateY(30px) scale(0.9); pointer-events: none; }
+        .cursor { border-right: 2px solid var(--gold); animation: blink 0.8s infinite; }
+        @keyframes blink { 50% { border-color: transparent; } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="starCanvas"></canvas>
+
+    <div class="wrapper">
+        <div id="welcome-screen">
+            <h1>Oláaa</h1>
+            <p class="welcome-msg">Dari pristi, untuk teman ku semua 😊</p>
+            <div class="divider"></div>
+            <button class="btn-custom" onclick="startExperience()">Klik Disini</button>
+        </div>
+
+        <div id="quote-screen">
+            <div class="scroll-container" id="scroll-box">
+                <p class="quote-text" id="typing-text"></p>
+            </div>
+            
+            <div class="author-box" id="author-box">
+                <p style="letter-spacing: 5px; font-size: 0.8rem; font-weight: 600;">— SAHABAT TERBAIKMU</p>
+                <span class="back-link" onclick="goBack()">Kembali ke Awal</span>
+            </div>
+        </div>
+    </div>
+
+    <audio id="soundtrack" loop>
+        <source src="https://files.catbox.moe/t6j4c1.mp3" type="audio/mpeg">
+    </audio>
+    <div id="audio-status">♫ Memutar Kenangan</div>
+
+    <script>
+        // --- LOGIC HUJAN BINTANG ---
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.velX = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.y += this.speed;
+                this.x += this.velX;
+                if (this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(245, 224, 184, ${this.opacity})`;
+                ctx.shadowBlur = this.size * 2;
+                ctx.shadowColor = "#c9a063";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 150; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        initParticles();
+        animate();
+
+        // --- LOGIC TEKS & INTERAKSI ---
+        const quoteMessage = "Halo semuanya, mungkin ini akhir dari cerita kita yang pernah kita ukir semua, mulai dari kelas 7-9 dari masa masa kita belum tau satu sama lain sampai kita seakrab ini layaknya saudara sendiri, aku cuma mau bilang aja aku bersyukur bisa ketemu kalian semua di kehidupan pendidikan ku, aku ngga nyangka bakal secepat ini masa kita berlalu, masa masa kita tertawa bersama bersedih dan bahkan berantem hanya karena masalah sepele.. tapi ingat walaupun kita sering berantem bahkan sampai buat guru guru stres tapi kita tetap satu saudara di kelas, mau separah apapun kita berantem saling ejek dan saling keluarin ego masing masing tapi kita selalu membutuhkan satu sama lain.. ngga kerasa waktu kita tinggal beberapa bulan lagi sebelum pisah sepenuhnya, semua kenangan kita tetap bakal teringat mau gimanapun caranya walaupun kita hanya tiga tahun bersama bukan berarti kita ga punya masa yang indah.. padahal kita seasik ini seceria ini saat bersama.. Terima kasih atas hadir kalian di kelas ini yang selalu mencerahkan hari' kita semua, kita pisah bukan karena rasa benci atau dengki tetapi kita harus melangkah lebih jauh meraih mimpi kita dan menggapai semua apa yang kita mau selama ini.. aku harap kalian tidak pernah melupakan kenangan kita selama ini dan kita tidak saling sombong saat sudah beda tujuan dan sukses bersama.. dan juga teruntuk wali kelas yang selalu ku cintai ibu asriani, terima kasih atas semua perhatian yang ibu berikan kepada kami semua yang selalu mau mendengarkan anak anak mu ini yang bahkan membuatmu stres sendiri bu.. kami sangat berterima kasih kepada ibu telah menjadi wali kelas kami dan menyayangi kami semua, seluruh kata maaf kami untuk ibu yang telah membingbing kami atas semua sikap dan tingkah laku kami selama ini kepada ibu, yang telah membuat ibu marah, sedih, stres, bahkan kecewa kepada kami, tetapi ibu tetap memaafkan kami selalu.. kata kata terima kasih dan maaf kami untuk ibu. untuk semuanya terima kasih telah merangkai semua kisah dan masa yang sangat berarti ini, aku sayang kalian semuanya tanpa ada pengecualian.. walaupun kita sering berantem.. I love you all forever and will always love you🤍";
+        
+        const typingSpeed = 80; // Sedikit lebih cepat agar pembaca tidak bosan menunggu teks panjang
+        let isTyping = false;
+        let timer;
+        const audio = document.getElementById('soundtrack');
+        const scrollBox = document.getElementById('scroll-box');
+
+        function startExperience() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            audio.volume = 0.3;
+            audio.play().catch(() => {});
+
+            setTimeout(() => {
+                document.getElementById('quote-screen').classList.add('visible');
+                startTyping();
+            }, 1000);
+        }
+
+        function startTyping() {
+            if(isTyping) return;
+            isTyping = true;
+            let i = 0;
+            const element = document.getElementById('typing-text');
+            element.innerHTML = "";
+            document.getElementById('author-box').style.opacity = "0";
+            
+            function type() {
+                if (i < quoteMessage.length) {
+                    element.innerHTML = quoteMessage.substring(0, i + 1) + '<span class="cursor"></span>';
+                    i++;
+                    
+                    // Auto-scroll ke bawah saat mengetik
+                    scrollBox.scrollTop = scrollBox.scrollHeight;
+                    
+                    timer = setTimeout(type, typingSpeed);
+                } else {
+                    element.innerHTML = quoteMessage;
+                    document.getElementById('author-box').style.opacity = "1";
+                    isTyping = false;
+                }
+            }
+            type();
+        }
+
+        function goBack() {
+            clearTimeout(timer);
+            isTyping = false;
+            document.getElementById('quote-screen').classList.remove('visible');
+            setTimeout(() => {
+                document.getElementById('welcome-screen').classList.remove('hidden');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
